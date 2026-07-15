@@ -59,6 +59,10 @@ public final class CatmullRom2D {
         return impl.scale(curve, sx, sy, cx, cy);
     }
 
+    public static void divide(CRCurve curve, int idx, CRCurve out1, CRCurve out2) {
+        impl.divide(curve, idx, out1, out2);
+    }
+
     public interface Spec {
         Pair eval(CRCurve curve, double t);
         Pair deriv(CRCurve curve, double t);
@@ -73,5 +77,6 @@ public final class CatmullRom2D {
         ClosestPointResult closestPoint(CRCurve curve, Pair point);
         CRCurve translate(CRCurve curve, double dx, double dy);
         CRCurve scale(CRCurve curve, double sx, double sy, double cx, double cy);
+        void divide(CRCurve curve, int idx, CRCurve out1, CRCurve out2);
     }
 }

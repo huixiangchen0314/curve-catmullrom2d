@@ -107,4 +107,33 @@ public class CatmullRomImpl2DImpl implements CatmullRom2D.Spec {
         }
         return new CRCurve(pts, curve.isClosed(), curve.getTension(), curve.getParamType());
     }
+
+    @Override
+    public void divide(CRCurve curve, int idx, CRCurve out1, CRCurve out2) {
+        List<Pair> points = curve.getPoints();
+        int n = points.size();
+        if (idx < 0 || idx >= n) {
+            throw new IndexOutOfBoundsException("Index " + idx + " out of bounds [0, " + (n - 1) + "]");
+        }
+        if (n < 2) {
+            throw new IllegalStateException("CRCurve must have at least 2 control points");
+        }
+
+        double tension = curve.getTension();
+        ParamType paramType = curve.getParamType();
+
+        if (idx == 0) {
+            // 左空，右为完整曲线
+            out1.copyFrom(new CRCurve(new ArrayList<Pair>(), false, tension, paramType));
+            out2.copyFrom(curve.copy());
+        } else if (idx == n - 1) {
+            out1.copyFrom(curve.copy());
+            out2.copyFrom(new CRCurve(new ArrayList<Pair>(), false, tension, paramType));
+        } else {
+            List<Pair> leftPoints = new ArrayList<>(points.subList(0, idx + 1));
+            List<Pair> rightPoints = new ArrayList<>(points.subList(idx, n));
+            out1.copyFrom(new CRCurve(leftPoints, false, tension, paramType));
+            out2.copyFrom(new CRCurve(rightPoints, false, tension, paramType));
+        }
+    }
 }

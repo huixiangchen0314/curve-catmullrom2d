@@ -4,7 +4,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import top.kzre.curve.bezier2d.*;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -110,6 +109,35 @@ class CatmullRomImpl2DImplTest {
         assertTrue(box.getMaxX() <= 31.0);
         assertTrue(box.getMinY() >= -1.0);
         assertTrue(box.getMaxY() <= 21.0);
+    }
+
+    @Test
+    void divide() {
+        // 创建四个控制点的 Catmull-Rom 曲线
+        CRCurve curve = new CRCurve(
+                Arrays.asList(new Pair(0,0), new Pair(10,20), new Pair(20,0), new Pair(30,20)),
+                false, 0.5, ParamType.CENTRIPETAL);
+        // 占位曲线
+        CRCurve left = new CRCurve(Arrays.asList(new Pair(0,0), new Pair(1,1)), false, 0.5, ParamType.CHORDAL);
+        CRCurve right = new CRCurve(Arrays.asList(new Pair(0,0), new Pair(1,1)), false, 0.5, ParamType.CHORDAL);
+
+        impl.divide(curve, 2, left, right);
+
+        // left 应有 3 个控制点 (0,1,2)
+        assertEquals(3, left.getPoints().size());
+        // right 应有 2 个控制点 (2,3)
+        assertEquals(2, right.getPoints().size());
+
+        // 验证左右曲线在分割点处端点重合（形状连续）
+        Pair leftEnd = impl.eval(left, 1.0);
+        Pair rightStart = impl.eval(right, 0.0);
+        assertEquals(leftEnd.getX(), rightStart.getX(), 1e-6);
+        assertEquals(leftEnd.getY(), rightStart.getY(), 1e-6);
+
+        // 额外验证：左曲线的终点是原曲线的第三个控制点
+        Pair origPoint = curve.getPoints().get(2);
+        assertEquals(origPoint.getX(), leftEnd.getX(), 1e-6);
+        assertEquals(origPoint.getY(), leftEnd.getY(), 1e-6);
     }
 
     @Test
