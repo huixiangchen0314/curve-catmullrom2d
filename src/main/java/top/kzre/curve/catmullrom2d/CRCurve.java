@@ -30,19 +30,14 @@ public final class CRCurve {
      * @param paramType 参数化类型
      */
     public CRCurve(List<Pair> points, boolean closed, double tension, ParamType paramType) {
-        if (points == null || points.size() < 2) {
-            throw new IllegalArgumentException("At least 2 control points required");
-        }
-        if (tension <= 0 || tension > 1) {
-            throw new IllegalArgumentException("Tension must be in (0, 1]");
-        }
         this.points = new ArrayList<>(points);
         this.closed = closed;
         this.tension = tension;
         this.paramType = paramType;
-        this.bezier = buildBezier();       // 构造时即生成 Bézier 表示
     }
-
+    public CRCurve(){
+        // NOP
+    }
     /** 根据当前控制点重新生成内部 Bézier 曲线（使用 Builder 构造 ControlPoint） */
     private Curve buildBezier() {
         int segCount = getSegmentCount();
@@ -110,6 +105,9 @@ public final class CRCurve {
 
     /** 返回内部等价的 Bézier 曲线，供 {@code Bezier2D} 使用 */
     public Curve getBezierCurve() {
+        if (bezier == null) {
+            bezier = buildBezier();
+        }
         return bezier;
     }
 
@@ -122,30 +120,12 @@ public final class CRCurve {
     public double getTension() { return tension; }
     public ParamType getParamType() { return paramType; }
 
-    /** 用另一个 CRCurve 的内容完全替换当前对象 */
+    // 内部使用，仅仅用于输出结果
     void copyFrom(CRCurve other) {
         this.points = new ArrayList<>(other.points);
         this.closed = other.closed;
         this.tension = other.tension;
         this.paramType = other.paramType;
         this.bezier = other.bezier; // Curve 本身不可变，直接引用即可
-    }
-
-    /**
-     * 用当前参数重新构建内部 Bézier 曲线，通常用于控制点修改后。
-     * 返回一个新的 {@code CRCurve} 实例（不可变风格）。
-     */
-     CRCurve rebuild() {
-        return new CRCurve(points, closed, tension, paramType);
-    }
-
-    /**
-     * 深拷贝当前曲线，返回一个新的 {@code CRCurve} 对象。
-     * 新对象与原对象完全独立，修改控制点不会相互影响。
-     *
-     * @return 新的 CRCurve 实例
-     */
-    public CRCurve copy() {
-        return new CRCurve(this.points, this.closed, this.tension, this.paramType);
     }
 }

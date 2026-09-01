@@ -125,9 +125,9 @@ public class CatmullRomImpl2DImpl implements CatmullRom2D.Spec {
         if (idx == 0) {
             // 左空，右为完整曲线
             out1.copyFrom(new CRCurve(new ArrayList<Pair>(), false, tension, paramType));
-            out2.copyFrom(curve.copy());
+            out2.copyFrom(curve);
         } else if (idx == n - 1) {
-            out1.copyFrom(curve.copy());
+            out1.copyFrom(curve);
             out2.copyFrom(new CRCurve(new ArrayList<Pair>(), false, tension, paramType));
         } else {
             List<Pair> leftPoints = new ArrayList<>(points.subList(0, idx + 1));
